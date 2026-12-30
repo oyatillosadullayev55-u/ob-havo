@@ -15,7 +15,10 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = WeatherScope.of(context).s;
+    final controller = WeatherScope.of(context);
+    final s = controller.s;
+    final city = controller.requestedPlace;
+    final time = s.clock(updatedAt);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -30,12 +33,14 @@ class OfflineBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              s.offlineBanner(s.clock(updatedAt)),
+              city == null
+                  ? s.offlineBanner(time)
+                  : s.cityUnavailable(city.title(s.myLocation), time),
               style: const TextStyle(color: Colors.white, fontSize: 12.5),
             ),
           ),
           IconButton(
-            onPressed: onRetry,
+            onPressed: controller.refreshing ? null : onRetry,
             tooltip: s.retry,
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.refresh, size: 20, color: Colors.white),

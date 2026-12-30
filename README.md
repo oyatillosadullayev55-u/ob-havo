@@ -1,17 +1,25 @@
-# ob_havo
+# Ob-havo
 
-A new Flutter project.
+14-day weather forecasts with city search, GPS and a local cache.
 
-## Getting Started
+## How a forecast loads
 
-This project is a starting point for a Flutter application.
+1. [WeatherController](lib/controllers/weather_controller.dart) reads preferences and the last saved forecast before the first network request.
+2. With GPS enabled, the app requests coordinates and uses BigDataCloud for reverse geocoding. You can also search for a city manually.
+3. [WeatherService](lib/services/weather_service.dart) requests Open-Meteo data without an API key. The app displays up to 24 hourly entries and a 14-day outlook.
+4. If a refresh fails, the last available forecast stays visible with its original city and update time. Only one forecast is cached.
 
-A few resources to get you started if this is your first Flutter project:
+## Manual check
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Load Tashkent, go offline, then select another saved city. Check that the previous forecast still says Tashkent. Check that the banner names the city that failed to load. Reconnect and tap Retry. Check that both the city and the readings change.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run locally
+
+Install Flutter with a Dart SDK matching [pubspec.yaml](pubspec.yaml). Start an emulator or connect a device, then run these commands from the project root.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
