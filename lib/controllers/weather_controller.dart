@@ -31,6 +31,8 @@ class WeatherController extends ChangeNotifier {
   WindUnit windUnit = WindUnit.ms;
   bool useGps = true;
   GeoPlace? place;
+  GeoPlace? _requestedPlace;
+  GeoPlace? get requestedPlace => _requestedPlace;
   List<GeoPlace> favorites = [];
 
   Forecast? forecast;
@@ -68,6 +70,7 @@ class WeatherController extends ChangeNotifier {
 
     final cached = _storage.cachedForecast;
     if (cached != null) {
+      place = cached.place;
       forecast = cached;
       status = LoadStatus.ready;
     }
@@ -83,7 +86,7 @@ class WeatherController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      var target = place ?? GeoPlace.tashkent;
+      var target = _requestedPlace ?? place ?? GeoPlace.tashkent;
 
       if (useGps) {
         try {
@@ -113,6 +116,7 @@ class WeatherController extends ChangeNotifier {
       final fetchedAt = DateTime.now();
       forecast = Forecast.fromApi(raw, target, fetchedAt: fetchedAt);
       place = target;
+      _requestedPlace = null;
       status = LoadStatus.ready;
       offline = false;
 
@@ -147,16 +151,15 @@ class WeatherController extends ChangeNotifier {
 
   Future<void> selectPlace(GeoPlace value) async {
     useGps = false;
-    place = value;
-    forecast = null;
-    offline = false;
-    status = LoadStatus.loading;
+    // Keep the current city and its readings together until the request succeeds.
+    _requestedPlace = value;
+    if (forecast == null) place = value;
     unawaited(_storage.setUseGps(false));
-    notifyListeners();
     await refresh();
   }
 
   Future<void> useMyLocation() async {
+    _requestedPlace = null;
     useGps = true;
     unawaited(_storage.setUseGps(true));
     await refresh();
@@ -164,6 +167,12 @@ class WeatherController extends ChangeNotifier {
 
   Future<List<GeoPlace>> search(String query) =>
       _service.searchCity(query, language.code);
+
+  @override
+  void dispose() {
+    _requestId++;
+    super.dispose();
+  }
 
   // ---- Saqlangan shaharlar ----
   bool isFavorite(GeoPlace value) => favorites.any((f) => f.sameAs(value));

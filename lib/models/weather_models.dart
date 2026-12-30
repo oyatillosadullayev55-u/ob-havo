@@ -225,6 +225,10 @@ class Forecast {
     final hourly = json['hourly'] as Map<String, dynamic>;
     final daily = json['daily'] as Map<String, dynamic>;
 
+    if (cur['temperature_2m'] is! num || cur['weather_code'] is! num) {
+      throw const FormatException('Joriy ob-havo ma’lumoti yetarli emas');
+    }
+
     final current = CurrentConditions(
       time: _parseTime(cur['time'] as String),
       temperature: _num(cur['temperature_2m']),
@@ -266,10 +270,12 @@ class Forecast {
       current.time.day,
       current.time.hour,
     );
-    var start = allHours.indexWhere((h) => !h.time.isBefore(nowHour));
-    if (start < 0) start = 0;
+    final start = allHours.indexWhere((h) => !h.time.isBefore(nowHour));
+    if (start < 0) {
+      throw const FormatException('Soatlik prognoz eskirgan yoki bo‘sh');
+    }
     final hours = allHours.skip(start).take(24).toList();
-    if (hours.isNotEmpty) {
+    if (hours.first.time == nowHour) {
       final first = hours.first;
       hours[0] = HourWeather(
         time: first.time,

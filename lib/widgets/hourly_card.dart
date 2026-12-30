@@ -35,7 +35,14 @@ class HourlyCard extends StatelessWidget {
                 width: itemWidth,
                 child: _HourItem(
                   hour: forecast.hours[index],
-                  isNow: index == 0,
+                  isNow: index == 0 &&
+                      forecast.hours[index].time ==
+                          forecast.current.time.copyWith(
+                            minute: 0,
+                            second: 0,
+                            millisecond: 0,
+                            microsecond: 0,
+                          ),
                   palette: p,
                   s: c.s,
                   tempUnit: c.tempUnit,

@@ -109,6 +109,12 @@ class S {
     'Choose another city',
     'Выбрать другой город',
   );
+  String cityUnavailable(String city, String time) => _t(
+    '$city uchun prognoz yuklanmadi. Avvalgi ma’lumot ($time).',
+    'Could not load $city. Showing the previous forecast ($time).',
+    'Не удалось загрузить прогноз для $city. Показаны прежние данные ($time).',
+  );
+
   String offlineBanner(String time) => _t(
     'Oflayn rejim. Oxirgi yangilanish: $time',
     'Offline. Last updated at $time',
