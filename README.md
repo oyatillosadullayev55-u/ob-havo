@@ -1,29 +1,54 @@
 # Ob-havo
 
-14-day weather forecasts with city search, GPS and a local cache.
+[![GitHub Actions](https://github.com/oyatillosadullayev55-u/ob-havo/actions/workflows/weather-checks.yml/badge.svg)](https://github.com/oyatillosadullayev55-u/ob-havo/actions/workflows/weather-checks.yml)
 
-## How a forecast loads
+Shaharni qidirib yoki GPS orqali tanlang. Ilova joriy ob-havo, keyingi 24 soatgacha bo‘lgan prognoz va 14 kunlik ob-havoni ko‘rsatadi. Interfeys o‘zbek, rus va ingliz tillarida ishlaydi.
 
-1. [WeatherController](lib/controllers/weather_controller.dart) reads preferences and the last saved forecast before the first network request.
-2. With GPS enabled, the app requests coordinates and uses BigDataCloud for reverse geocoding. You can also search for a city manually.
-3. [WeatherService](lib/services/weather_service.dart) requests Open-Meteo data without an API key. The app displays up to 24 hourly entries and a 14-day outlook.
-4. If a refresh fails, the last available forecast stays visible with its original city and update time. Only one forecast is cached.
+## Foydalanish
 
-## Manual check
+- **Soatlik tafsilotlar.** Biror soatni bosing. Ochilgan oynada sana, harorat, ob-havo holati, shamol va yog‘in ehtimolini ko‘rasiz.
+- **Shaharlar.** Tez-tez tekshiradigan shaharlarni sevimlilarga qo‘shing. GPS ruxsatisiz ham shaharni qo‘lda tanlash mumkin.
+- **Vaqt.** Prognoz tanlangan shahar vaqtida ko‘rsatiladi. Yangilash muvaffaqiyatsiz tugasa, xabardagi oxirgi yangilanish vaqti qurilma vaqtiga mos keladi.
 
-Load Tashkent, go offline, then select another saved city. Check that the previous forecast still says Tashkent. Check that the banner names the city that failed to load. Reconnect and tap Retry. Check that both the city and the readings change.
+## Mahalliy ishga tushirish
 
-## Run locally
+Dart `^3.13.4` bilan mos Flutter SDK kerak. Versiya talablari [pubspec.yaml](pubspec.yaml) faylida. Android uchun SDK va emulyator yoki USB orqali ulangan telefon tayyorlang.
 
-Install Flutter with a Dart SDK matching [pubspec.yaml](pubspec.yaml). Start an emulator or connect a device, then run these commands from the project root.
-
-```sh
+```bash
+git clone https://github.com/oyatillosadullayev55-u/ob-havo.git
+cd ob-havo
+flutter doctor
 flutter pub get
-flutter analyze
-flutter test
 flutter run
 ```
 
-## Hourly details
+## Ma’lumotlar qanday yangilanadi?
 
-Tap an hour to inspect its date, condition, wind and rain probability. With the network disabled, the banner shows the last update in device time. Cached hours use city clock labels instead of “Now”.
+| Bosqich | Kod va vazifa |
+| --- | --- |
+| Ochilish | [StorageService](lib/services/storage_service.dart) sozlamalar, shaharlar va oxirgi prognozni qurilmadan o‘qiydi. |
+| Joylashuv | [WeatherService](lib/services/weather_service.dart) GPS koordinatalaridan shahar nomini olish uchun BigDataCloud’ga murojaat qiladi. Shahar qidiruvi va prognoz uchun Open-Meteo ishlatiladi. API kaliti kerak emas. |
+| Tekshiruv | [Forecast](lib/models/weather_models.dart) joriy harorat yoki ob-havo kodi yetishmagan va soatlari eskirgan javoblarni rad etadi. |
+| Ekran | [WeatherController](lib/controllers/weather_controller.dart) so‘nggi tanlovdan oldin boshlangan so‘rovlarning kechikkan javoblarini e’tiborsiz qoldiradi. |
+
+**Oflayn rejimda faqat bitta prognoz saqlanadi.** Sevimli shaharlar ro‘yxati har bir shahar uchun alohida prognoz saqlamaydi.
+
+## Internet uzilishini tekshirish
+
+1. Farg‘onani sevimlilarga qo‘shing, keyin Toshkent prognozini yuklang.
+2. Internetni o‘chiring va Farg‘onani tanlang. Toshkent ma’lumotlari o‘z nomi bilan qolishi, xabarda Farg‘ona uchun prognoz yuklanmagani ko‘rsatilishi kerak.
+3. Internetni yoqing va **Qayta urinish** tugmasini bosing. Farg‘ona prognozi kelgach, shahar nomi va ko‘rsatkichlar birga yangilanadi.
+
+## Test va Android APK
+
+Loyiha papkasida quyidagi buyruqlarni bajaring.
+
+```bash
+flutter test
+flutter analyze --no-fatal-infos
+flutter build apk --debug
+```
+
+Lokal APK `build/app/outputs/flutter-apk/app-debug.apk` manziliga yoziladi. [GitHub Actions](https://github.com/oyatillosadullayev55-u/ob-havo/actions/workflows/weather-checks.yml) sahifasida muvaffaqiyatli yakunlangan ishni oching. **Artifacts** bo‘limidagi `ob-havo-debug` arxivini yuklab, ichidagi APK’ni ajrating. GitHub sinov arxivini 14 kun saqlaydi.
+
+Avtomatik sinovlar [shahar almashtirish va qayta urinish](test/city_refresh_test.dart) hamda [prognoz ma’lumotlarini tekshirish](test/forecast_validation_test.dart) holatlarini qamrab oladi.
