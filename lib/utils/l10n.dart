@@ -116,9 +116,9 @@ class S {
   );
 
   String offlineBanner(String time) => _t(
-    'Oflayn rejim. Oxirgi yangilanish: $time',
-    'Offline. Last updated at $time',
-    'Нет сети. Обновлено в $time',
+    'Yangilanmadi. Oxirgi ma’lumot: $time',
+    'Refresh failed. Last update: $time',
+    'Не обновлено. Данные за $time',
   );
   String get locationDenied => _t(
     'Joylashuvga ruxsat berilmadi. Shaharni qo‘lda tanlang.',

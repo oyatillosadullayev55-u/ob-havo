@@ -18,7 +18,7 @@ class OfflineBanner extends StatelessWidget {
     final controller = WeatherScope.of(context);
     final s = controller.s;
     final city = controller.requestedPlace;
-    final time = s.clock(updatedAt);
+    final time = s.dateTime(updatedAt.toLocal());
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -43,7 +43,12 @@ class OfflineBanner extends StatelessWidget {
             onPressed: controller.refreshing ? null : onRetry,
             tooltip: s.retry,
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.refresh, size: 20, color: Colors.white),
+            icon: controller.refreshing
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : const Icon(Icons.refresh, size: 20, color: Colors.white),
           ),
         ],
       ),
