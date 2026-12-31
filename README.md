@@ -23,3 +23,7 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## Hourly details
+
+Tap an hour to inspect its date, condition, wind and rain probability. With the network disabled, the banner shows the last update in device time. Cached hours use city clock labels instead of “Now”.

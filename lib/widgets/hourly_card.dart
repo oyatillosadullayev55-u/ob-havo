@@ -24,10 +24,14 @@ class HourlyCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: LayoutBuilder(
         builder: (context, box) {
-          final itemWidth = (box.maxWidth - 12) / 5;
+          final scale = MediaQuery.textScalerOf(context).scale(13) / 13;
+          final minimum = 74.0 * (scale < 1 ? 1 : scale);
+          final visible = ((box.maxWidth - 12) / minimum).floor().clamp(1, 6);
+          final itemWidth = (box.maxWidth - 12) / visible;
           return SizedBox(
-            height: 170,
+            height: 170 + 100 * (scale > 1 ? scale - 1 : 0),
             child: ListView.builder(
+              key: ValueKey(forecast.place),
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 6),
               itemCount: forecast.hours.length,
@@ -35,7 +39,7 @@ class HourlyCard extends StatelessWidget {
                 width: itemWidth,
                 child: _HourItem(
                   hour: forecast.hours[index],
-                  isNow: index == 0 &&
+                  isNow: !c.offline && index == 0 &&
                       forecast.hours[index].time ==
                           forecast.current.time.copyWith(
                             minute: 0,
@@ -79,7 +83,45 @@ class _HourItem extends StatelessWidget {
     final p = palette;
     final rain = hour.precipProb == null ? '–' : '${hour.precipProb}%';
 
-    return Column(
+    final temperature = Units.tempText(hour.temperature, tempUnit);
+    final condition = s.condition(hour.kind);
+    final wind = s.windText(hour.windSpeed, windUnit);
+    final when = s.dateTime(hour.time);
+    void details() {
+      showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(when, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 12),
+                Text('$temperature · $condition',
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const Divider(height: 32),
+                ListTile(
+                  leading: const Icon(Icons.water_drop_outlined),
+                  title: Text(s.chanceOfRain),
+                  subtitle: Text(rain),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.air),
+                  title: Text(s.wind),
+                  subtitle: Text(wind),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
@@ -117,6 +159,21 @@ class _HourItem extends StatelessWidget {
           style: TextStyle(color: p.onCard, fontSize: 10),
         ),
       ],
+    );
+    return Semantics(
+      label: '$when, $condition, $temperature, ${s.chanceOfRain} $rain, ${s.wind} $wind',
+      button: true,
+      excludeSemantics: true,
+      onTap: details,
+      child: Material(
+        color: isNow ? p.accent.withValues(alpha: 0.12) : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: details,
+          child: FittedBox(fit: BoxFit.scaleDown, child: content),
+        ),
+      ),
     );
   }
 }
